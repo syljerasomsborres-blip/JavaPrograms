@@ -1,0 +1,64 @@
+package Borres;
+import java.util.Scanner;
+public class Calculator {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		Scanner input = new Scanner (System.in);
+		
+		double num1, num2, result;
+		char operator;
+		String choice;
+		
+		do {
+			System.out.println("============== CALCULATOR ===============");
+			System.out.print("\nEnter first number: ");
+			num1 = input.nextDouble();
+			
+			System.out.print("Enter operator (+, - , * , /): ");
+			operator = input.next().charAt(0);
+			
+			System.out.print("Enter second number: ");
+			num2 = input.nextDouble();
+			
+			switch(operator) {
+			case '+':
+				result = num1 + num2;
+				System.out.println("Result: " + result);
+				break;
+			
+			case '-':
+				result = num1 - num2;
+				System.out.println("Result: " + result);
+				break;
+				
+			case '*':
+				result = num1 * num2;
+				System.out.println("Result: " + result);
+				break;
+				
+			case '/':
+				if (num2 != 0) {
+					result = num1 / num2;
+					System.out.println("Result: " + result);
+				}else {
+					System.out.println("Cannot divide by zero!");
+				}
+				break;
+				
+				default:
+					System.out.println("Invalid Operator!");
+			}
+			System.out.print("\nDo you want to calculate again?(yes/no): ");
+			choice = input.next();
+			
+			System.out.println();
+		}while(choice.equalsIgnoreCase("yes"));
+		
+		System.out.println("Thank you for using this calculator!");
+		
+		input.close();
+
+	}
+
+}
