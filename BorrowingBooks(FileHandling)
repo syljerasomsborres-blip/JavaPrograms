@@ -1,0 +1,215 @@
+package Borres;
+import java.io.*;
+import java.util.*;
+public class FileHandling {
+
+    static Scanner sc = new Scanner(System.in);
+
+    static String file = "\\borrowed_books.txt";
+
+    static ArrayList<String> id = new ArrayList<>();
+    static ArrayList<String> title = new ArrayList<>();
+    static ArrayList<String> category = new ArrayList<>();
+    static ArrayList<Integer> days = new ArrayList<>();
+
+    // Read saved records
+    static void load() {
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split("\\|");
+
+                id.add(data[0]);
+                title.add(data[1]);
+                category.add(data[2]);
+                days.add(Integer.parseInt(data[3]));
+            }
+            br.close();
+
+        } catch (Exception e) {
+            // No file yet
+        }
+    }
+
+    // Add borrowed book
+    static void addBook() {
+        System.out.print("Book ID: ");
+        String i = sc.nextLine().trim();
+
+        if (i.isEmpty() || id.contains(i)) {
+            System.out.println("Invalid or duplicate ID!");
+            return;
+        }
+
+        System.out.print("Book Title: ");
+        String t = sc.nextLine().trim();
+
+        System.out.print("Category: ");
+        String c = sc.nextLine().trim().toUpperCase();
+
+        if (t.isEmpty() || !Arrays.asList("FICTION", "SCIENCE",
+                "HISTORY", "TECHNOLOGY").contains(c)) {
+            System.out.println("Invalid or blank input!");
+            return;
+        }
+
+        System.out.print("Days Borrowed (1-7): ");
+
+        int d;
+        try {
+            d = Integer.parseInt(sc.nextLine());
+
+            if (d < 1 || d > 7) {
+                System.out.println("Invalid days!");
+                return;
+            }
+        } catch (Exception e) {
+            System.out.println("Enter a valid number!");
+            return;
+        }
+
+        // Save to ArrayLists
+        id.add(i);
+        title.add(t);
+        category.add(c);
+        days.add(d);
+
+        // Write to file
+        try {
+            BufferedWriter bw = new BufferedWriter(new FileWriter(file, true));
+            bw.write(i + "|" + t + "|" + c + "|" + d);
+            bw.newLine();
+            bw.close();
+
+            System.out.println("Record saved successfully!");
+        } catch (IOException e) {
+            System.out.println("File error!");
+        }
+    }
+
+    // Search or view all books
+    static void viewBooks() {
+        System.out.print("Enter Book ID or ALL: ");
+        String search = sc.nextLine().trim();
+
+        boolean found = false;
+
+        for (int x = 0; x < id.size(); x++) {
+            if (search.equalsIgnoreCase("ALL") ||
+                    search.equalsIgnoreCase(id.get(x))) {
+
+                System.out.println("\n" + id.get(x) + " | "
+                        + title.get(x) + " | " + category.get(x)
+                        + " | " + days.get(x));
+
+                found = true;
+            }
+        }
+
+        if (!found)
+            System.out.println("Book not found!");
+    }
+
+    // Display summary
+    static void summary() {
+        int f = 0, s = 0, h = 0, t = 0;
+        int shortTerm = 0, longTerm = 0;
+
+        for (int x = 0; x < id.size(); x++) {
+
+            switch (category.get(x)) {
+                case "FICTION": f++; break;
+                case "SCIENCE": s++; break;
+                case "HISTORY": h++; break;
+                case "TECHNOLOGY": t++; break;
+            }
+
+            if (days.get(x) <= 3)
+                shortTerm++;
+            else
+                longTerm++;
+        }
+
+        System.out.println("\nBORROWING SUMMARY");
+        System.out.println("Total Books: " + id.size());
+
+        System.out.println("FICTION: " + f);
+        System.out.println("SCIENCE: " + s);
+        System.out.println("HISTORY: " + h);
+        System.out.println("TECHNOLOGY: " + t);
+
+        System.out.println("Short-Term (1-3 days): " + shortTerm);
+        System.out.println("Long-Term (4-7 days): " + longTerm);
+    }
+        
+        static void deleteBook() {
+            System.out.print("Enter Book ID to delete: ");
+            String search = sc.nextLine().trim();
+
+            int x = id.indexOf(search);
+
+            if (x != -1) {
+                id.remove(x);
+                title.remove(x);
+                category.remove(x);
+                days.remove(x);
+
+                // Update the file
+                try {
+                    BufferedWriter bw = new BufferedWriter(new FileWriter(file));
+
+                    for (int i = 0; i < id.size(); i++) {
+                        bw.write(id.get(i) + "|" + title.get(i) + "|"
+                                + category.get(i) + "|" + days.get(i));
+                        bw.newLine();
+                    }
+
+                    bw.close();
+                    System.out.println("Book deleted successfully!");
+
+                } catch (IOException e) {
+                    System.out.println("File error!");
+                }
+
+            } else {
+                System.out.println("Book ID not found!");
+            }
+    }
+
+    public static void main(String[] args) {
+
+        load(); // Load file records first
+
+        int choice;
+
+        do {
+            System.out.println("\nLIBRARY BORROWING TRACKER");
+            System.out.println("1. Record Borrowed Book");
+            System.out.println("2. View / Search Books");
+            System.out.println("3. Borrowing Summary");
+            System.out.println("4. Delete Book");
+            System.out.println("0. Exit");
+
+            System.out.print("Enter choice: ");
+
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+
+                switch (choice) {
+                    case 1: addBook(); break;
+                    case 2: viewBooks(); break;
+                    case 3: summary(); break;
+                    case 4: deleteBook();break;
+                    case 0: System.out.println("Goodbye!"); break;
+                    default: System.out.println("Invalid choice!");
+                }
+            } catch (Exception e) {
+                choice = -1;
+                System.out.println("Invalid input!");
+            }
+
+        } while (choice != 0);
+   
+    }
